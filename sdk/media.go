@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/beilunyang/openhongguo/internal/drm"
@@ -12,13 +13,44 @@ import (
 	"github.com/beilunyang/openhongguo/sdk/model"
 )
 
-// PlaybackOptions 预留给码流规格或接口的选择。
-type PlaybackOptions struct{}
+// PlaybackOptions 选择取址通道。
+//
+// 服务端对播放接口的放行是按通道、按时间窗切换的：某一轮可能只有 V5 通，
+// 下一轮只有 video_tab 通。客户端因此保留全部通道，并允许调用方（App 的
+// 远程配置）指定走哪一条，不必等 SDK 重新发版。
+type PlaybackOptions struct {
+	// Channel 指定取址通道，空值与 "auto" 等价：
+	//   "" / "auto"  回退链：V5 → video_tab → 旧播放接口
+	//   "v5"         只用 V5 手机端接口
+	//   "video_tab"  只用 video_tab 通道
+	// 其它取值按 auto 处理：配置写错时宁可回退，也不要一集都播不了。
+	Channel string
+}
+
+// 取址通道的规范化取值。
+const (
+	playbackChannelAuto     = "auto"
+	playbackChannelV5       = "v5"
+	playbackChannelVideoTab = "video_tab"
+)
+
+// channel 把调用方写的通道名规范化；未知值一律按 auto。
+func (o PlaybackOptions) channel() string {
+	switch strings.ToLower(strings.TrimSpace(o.Channel)) {
+	case playbackChannelV5:
+		return playbackChannelV5
+	case playbackChannelVideoTab, "videotab", "tab":
+		return playbackChannelVideoTab
+	default:
+		return playbackChannelAuto
+	}
+}
 
 // ResolvePlayback 加载一集的各清晰度地址、编码和码率。
-// 优先使用 V5 手机端协议，空响应或接口不支持时兼容旧播放接口。
+// 默认（auto）优先使用 V5 手机端协议，空响应或接口不支持时依次回退
+// video_tab 与旧播放接口；PlaybackOptions.Channel 可以强制只走某一条。
 // 受保护的模型与 ErrDRMProtected 一起返回，可继续交给 ContentKey。
-func (c *Client) ResolvePlayback(ctx context.Context, episodeID string, _ PlaybackOptions) (*model.Playback, error) {
+func (c *Client) ResolvePlayback(ctx context.Context, episodeID string, opts PlaybackOptions) (*model.Playback, error) {
 	if !validID(episodeID) {
 		return nil, fmt.Errorf("invalid episode ID")
 	}
@@ -35,66 +67,16 @@ func (c *Client) ResolvePlayback(ctx context.Context, episodeID string, _ Playba
 			return nil, err
 		}
 		var raw []byte
-		for attempt := 0; attempt < 2; attempt++ {
-			if err = ctx.Err(); err != nil {
-				return nil, err
-			}
-			var query string
-			var headers map[string]string
-			query, headers, err = c.playbackSigner.Sign(protocol.PlaybackV5Pairs(c.identity(p)), c.clock().UnixMilli(), body, nil)
-			if err != nil {
-				return nil, err
-			}
-			headers = anonymousHeaders(c, p, c.clock().UnixMilli(), headers)
-			headers["User-Agent"] = protocol.PlaybackUserAgent(c.deviceOf(p))
-			headers["Accept"] = "application/json; charset=utf-8,application/x-protobuf"
-			headers["x-xs-from-web"] = "0"
-			headers["Content-Encoding"] = "gzip"
-			raw, _, err = c.doRaw(ctx, "POST", c.apiOrigin+protocol.PathPlaybackV5+"?"+query, headers, body)
-			if ctxErr := ctx.Err(); ctxErr != nil {
-				return nil, ctxErr
-			}
-			if !errors.Is(err, ErrAnonymousLimited) || attempt == 1 {
-				break
-			}
-			if err = sleepContext(ctx, 300*time.Millisecond); err != nil {
-				return nil, err
-			}
+		switch opts.channel() {
+		case playbackChannelV5:
+			raw, err = c.resolvePlaybackV5(ctx, p, body)
+		case playbackChannelVideoTab:
+			raw, err = c.resolveVideoTab(ctx, p, episodeID)
+		default:
+			raw, err = c.resolvePlaybackAuto(ctx, p, episodeID, body)
 		}
 		if err != nil {
-			if !errors.Is(err, ErrAnonymousLimited) && !playbackRouteUnavailable(err) {
-				return nil, err
-			}
-			v5Err := err
-			// video_tab 回退（fork 自 PR#16 移植）：V5 主路径空响应时，
-			// 这条无请求体的 GET 通道仍可能返回完整模型。
-			tabRaw, tabErr := c.resolveVideoTab(ctx, p, episodeID)
-			if tabErr == nil && len(tabRaw) > 0 {
-				raw = tabRaw
-			} else {
-				if ctxErr := ctx.Err(); ctxErr != nil {
-					return nil, ctxErr
-				}
-				if tabErr != nil && !errors.Is(tabErr, ErrAnonymousLimited) && !playbackRouteUnavailable(tabErr) {
-					return nil, tabErr
-				}
-				legacyBody, bodyErr := protocol.PlaybackBody(episodeID)
-				if bodyErr != nil {
-					return nil, bodyErr
-				}
-				ticket := c.clock().UnixMilli()
-				query, headers := sign.SignPlaybackPOST(protocol.PathPlayback, protocol.DeviceQueryPairs(c.identity(p)), ticket, p.DeviceID, protocol.VersionName, legacyBody, nil)
-				raw, _, err = c.doRaw(ctx, "POST", c.apiOrigin+protocol.PathPlayback+"?"+query, anonymousHeaders(c, p, ticket, headers), legacyBody)
-				if ctxErr := ctx.Err(); ctxErr != nil {
-					return nil, ctxErr
-				}
-				if err != nil {
-					if playbackRouteUnavailable(err) {
-						return nil, v5Err
-					}
-					return nil, err
-				}
-			}
+			return nil, err
 		}
 		playback, err := protocol.ParsePlayback(raw, episodeID)
 		if err != nil {
@@ -105,6 +87,81 @@ func (c *Client) ResolvePlayback(ctx context.Context, episodeID string, _ Playba
 		}
 		return playback, nil
 	})
+}
+
+// resolvePlaybackV5 发一次 V5 取址（空响应时原地重签再试一次）。
+func (c *Client) resolvePlaybackV5(ctx context.Context, p *DeviceProfile, body []byte) ([]byte, error) {
+	var raw []byte
+	var err error
+	for attempt := 0; attempt < 2; attempt++ {
+		if err = ctx.Err(); err != nil {
+			return nil, err
+		}
+		var query string
+		var headers map[string]string
+		query, headers, err = c.playbackSigner.Sign(protocol.PlaybackV5Pairs(c.identity(p)), c.clock().UnixMilli(), body, nil)
+		if err != nil {
+			return nil, err
+		}
+		headers = anonymousHeaders(c, p, c.clock().UnixMilli(), headers)
+		headers["User-Agent"] = protocol.PlaybackUserAgent(c.deviceOf(p))
+		headers["Accept"] = "application/json; charset=utf-8,application/x-protobuf"
+		headers["x-xs-from-web"] = "0"
+		headers["Content-Encoding"] = "gzip"
+		raw, _, err = c.doRaw(ctx, "POST", c.apiOrigin+protocol.PathPlaybackV5+"?"+query, headers, body)
+		if ctxErr := ctx.Err(); ctxErr != nil {
+			return nil, ctxErr
+		}
+		if !errors.Is(err, ErrAnonymousLimited) || attempt == 1 {
+			break
+		}
+		if err = sleepContext(ctx, 300*time.Millisecond); err != nil {
+			return nil, err
+		}
+	}
+	return raw, err
+}
+
+// resolvePlaybackAuto 是默认回退链：V5 → video_tab → 旧播放接口。
+func (c *Client) resolvePlaybackAuto(ctx context.Context, p *DeviceProfile, episodeID string, body []byte) ([]byte, error) {
+	raw, err := c.resolvePlaybackV5(ctx, p, body)
+	if err == nil {
+		return raw, nil
+	}
+	if !errors.Is(err, ErrAnonymousLimited) && !playbackRouteUnavailable(err) {
+		return nil, err
+	}
+	v5Err := err
+	// video_tab 回退（fork 自 PR#16 移植）：V5 主路径空响应时，
+	// 这条无请求体的 GET 通道仍可能返回完整模型。2026-12-02 起该通道
+	// 也可能整体关闭，所以它只是回退，不是保底。
+	tabRaw, tabErr := c.resolveVideoTab(ctx, p, episodeID)
+	if tabErr == nil && len(tabRaw) > 0 {
+		return tabRaw, nil
+	}
+	if ctxErr := ctx.Err(); ctxErr != nil {
+		return nil, ctxErr
+	}
+	if tabErr != nil && !errors.Is(tabErr, ErrAnonymousLimited) && !playbackRouteUnavailable(tabErr) {
+		return nil, tabErr
+	}
+	legacyBody, bodyErr := protocol.PlaybackBody(episodeID)
+	if bodyErr != nil {
+		return nil, bodyErr
+	}
+	ticket := c.clock().UnixMilli()
+	query, headers := sign.SignPlaybackPOST(protocol.PathPlayback, protocol.DeviceQueryPairs(c.identity(p)), ticket, p.DeviceID, protocol.VersionName, legacyBody, nil)
+	raw, _, err = c.doRaw(ctx, "POST", c.apiOrigin+protocol.PathPlayback+"?"+query, anonymousHeaders(c, p, ticket, headers), legacyBody)
+	if ctxErr := ctx.Err(); ctxErr != nil {
+		return nil, ctxErr
+	}
+	if err != nil {
+		if playbackRouteUnavailable(err) {
+			return nil, v5Err
+		}
+		return nil, err
+	}
+	return raw, nil
 }
 
 func playbackRouteUnavailable(err error) bool {

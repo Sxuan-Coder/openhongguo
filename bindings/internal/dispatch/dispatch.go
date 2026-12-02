@@ -180,8 +180,15 @@ var methods = map[string]method{
 		}
 		return c.CategoryLanding(ctx, id, o)
 	},
-	"resolvePlayback": oneString(func(ctx context.Context, c *sdk.Client, id string) (any, error) {
-		pb, err := c.ResolvePlayback(ctx, id, sdk.PlaybackOptions{})
+	// resolvePlayback 接受 [id] 或 [id, {"channel": "v5"}]：第二个参数可选，
+	// 只传 id 的老绑定按 auto 回退链处理。
+	"resolvePlayback": func(ctx context.Context, c *sdk.Client, a []json.RawMessage) (any, error) {
+		var id string
+		var opts sdk.PlaybackOptions
+		if err := args2(a, &id, &opts); err != nil {
+			return nil, err
+		}
+		pb, err := c.ResolvePlayback(ctx, id, opts)
 		if errors.Is(err, sdk.ErrDRMProtected) && pb != nil {
 			key, kerr := sdk.ContentKey(pb)
 			if kerr != nil {
@@ -193,7 +200,7 @@ var methods = map[string]method{
 			return nil, err
 		}
 		return playbackResult{Playback: pb}, nil
-	}),
+	},
 	"resetDevice": func(ctx context.Context, c *sdk.Client, _ []json.RawMessage) (any, error) {
 		return nil, c.ResetDevice(ctx)
 	},

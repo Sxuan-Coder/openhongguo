@@ -101,6 +101,17 @@ func TestCall(t *testing.T) {
 	if !pb.Playback.Protected || pb.ContentKey != nil || pb.ContentKeyError.Code != "DRM_PROTECTED" {
 		t.Fatalf("resolvePlayback = %+v", pb)
 	}
+
+	// 第二个参数（取址通道）可选：传空对象时行为与只传 id 相同。
+	var withOptions struct {
+		Playback struct{ Protected bool } `json:"playback"`
+	}
+	if err := call(t, c, "resolvePlayback", `["7100000000000201",{}]`, &withOptions); err != nil {
+		t.Fatalf("resolvePlayback with options: %v", err)
+	}
+	if !withOptions.Playback.Protected {
+		t.Fatalf("resolvePlayback with options = %+v", withOptions)
+	}
 }
 
 func TestCallErrors(t *testing.T) {

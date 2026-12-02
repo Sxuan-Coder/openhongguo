@@ -108,6 +108,14 @@ void main() {
     expect(r.contentKeyError?.code, ErrorCode.drmProtected);
   });
 
+  test('取址通道随参数传到原生端', () async {
+    final calls = fake((_, __) => {'playback': {'protected': false, 'streams': []}});
+    await (await OpenhongguoClient.create()).resolvePlayback('9', channel: 'video_tab');
+    final args = jsonDecode((calls.last.arguments as Map)['args'] as String) as List<dynamic>;
+    expect(args[0], '9');
+    expect((args[1] as Map)['channel'], 'video_tab');
+  });
+
   test('日志交给对应的客户端', () async {
     fake((_, __) => null);
     final lines = <String>[];

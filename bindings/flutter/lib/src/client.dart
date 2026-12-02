@@ -312,8 +312,15 @@ class OpenhongguoClient {
       CategoryPage.fromJson(_asMap(await _call('categoryLanding', [categoryId, options.toJson()])));
 
   /// 一集的播放模型；加密剧集同时给出内容密钥。
-  Future<PlaybackResult> resolvePlayback(String episodeId) async {
-    final j = _asMap(await _call('resolvePlayback', [episodeId]));
+  ///
+  /// [channel] 选择取址通道：空串等于 `auto`（V5 → video_tab → 旧接口回退），
+  /// `v5` 只走 V5，`video_tab` 只走 video_tab。服务端按通道、按时间窗放行，
+  /// 调用方可以据此远程切换，不必等 SDK 重新发版。
+  Future<PlaybackResult> resolvePlayback(String episodeId, {String channel = ''}) async {
+    final j = _asMap(await _call('resolvePlayback', [
+      episodeId,
+      <String, String>{'channel': channel},
+    ]));
     return PlaybackResult(
       playback: Playback.fromJson(_asMap(j['playback'])),
       contentKey: j['contentKey'] is Map ? ContentKey.fromJson(_asMap(j['contentKey'])) : null,
