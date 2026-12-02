@@ -45,6 +45,10 @@ type Options struct {
 	// 读取（短剧筛选和活动榜单），APIOrigin 的默认主机不提供这些接口。
 	// 为空时使用 App 自己的 API 主机。
 	DistributionOrigin string
+	// LegacyOrigin 承载旧播放接口 /novel/player/video_model/v1/。
+	// 官方客户端这轮把播放请求打到了 reading.snssdk.com，而不是 API 主机，
+	// 所以 legacy 通道单独给一个 origin；为空时用 reading.snssdk.com。
+	LegacyOrigin string
 	// Device 是新匿名档案注册时使用的手机，普通接口继续出示它。
 	// V5 播放接口也出示这台手机，只是版本号用 7.4.3.32（和 App 一致）。
 	// 零值字段取 model.DefaultDevice（Android 14 上的 Xiaomi 14，

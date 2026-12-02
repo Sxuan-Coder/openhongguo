@@ -32,6 +32,9 @@ const (
 	playbackChannelAuto     = "auto"
 	playbackChannelV5       = "v5"
 	playbackChannelVideoTab = "video_tab"
+	// playbackChannelLegacy 走旧播放接口 /novel/player/video_model/v1/，
+	// 主机是 reading.snssdk.com（官方客户端 2026-12-02 实际在用的一条）。
+	playbackChannelLegacy = "legacy"
 )
 
 // channel 把调用方写的通道名规范化；未知值一律按 auto。
@@ -41,6 +44,8 @@ func (o PlaybackOptions) channel() string {
 		return playbackChannelV5
 	case playbackChannelVideoTab, "videotab", "tab":
 		return playbackChannelVideoTab
+	case playbackChannelLegacy, "video_model", "videoModel":
+		return playbackChannelLegacy
 	default:
 		return playbackChannelAuto
 	}
@@ -72,6 +77,8 @@ func (c *Client) ResolvePlayback(ctx context.Context, episodeID string, opts Pla
 			raw, err = c.resolvePlaybackV5(ctx, p, body)
 		case playbackChannelVideoTab:
 			raw, err = c.resolveVideoTab(ctx, p, episodeID)
+		case playbackChannelLegacy:
+			raw, err = c.resolvePlaybackLegacy(ctx, p, episodeID)
 		default:
 			raw, err = c.resolvePlaybackAuto(ctx, p, episodeID, body)
 		}
@@ -119,6 +126,29 @@ func (c *Client) resolvePlaybackV5(ctx context.Context, p *DeviceProfile, body [
 			return nil, err
 		}
 	}
+	return raw, err
+}
+
+// resolvePlaybackLegacy 走旧播放接口：reading.snssdk.com + 官方那套
+// gzip 全量 body，请求用 V5 的签名器签（签名档与官方的 legacy 档仍有差异，
+// 这条通道先接进来，方便随线上情况随时切换与继续对齐）。
+func (c *Client) resolvePlaybackLegacy(ctx context.Context, p *DeviceProfile, episodeID string) ([]byte, error) {
+	body, err := protocol.LegacyPlaybackBody(episodeID)
+	if err != nil {
+		return nil, err
+	}
+	ticket := c.clock().UnixMilli()
+	query, signed, err := c.playbackSigner.Sign(protocol.DeviceQueryPairs(c.identity(p)), ticket, body, nil)
+	if err != nil {
+		return nil, err
+	}
+	headers := anonymousHeaders(c, p, ticket, signed)
+	headers["User-Agent"] = protocol.PlaybackUserAgent(c.deviceOf(p))
+	headers["Accept"] = "application/json; charset=utf-8,application/x-protobuf"
+	headers["x-xs-from-web"] = "0"
+	headers["Content-Encoding"] = "gzip"
+	headers["lc"] = "101"
+	raw, _, err := c.doRaw(ctx, "POST", c.legacyOrigin+protocol.PathPlayback+"?"+query, headers, body)
 	return raw, err
 }
 

@@ -314,7 +314,8 @@ class OpenhongguoClient {
   /// 一集的播放模型；加密剧集同时给出内容密钥。
   ///
   /// [channel] 选择取址通道：空串等于 `auto`（V5 → video_tab → 旧接口回退），
-  /// `v5` 只走 V5，`video_tab` 只走 video_tab。服务端按通道、按时间窗放行，
+  /// `v5` 只走 V5，`video_tab` 只走 video_tab，`legacy` 只走旧接口
+  /// （主机 reading.snssdk.com，gzip 全量 body）。服务端按通道、按时间窗放行，
   /// 调用方可以据此远程切换，不必等 SDK 重新发版。
   Future<PlaybackResult> resolvePlayback(String episodeId, {String channel = ''}) async {
     final j = _asMap(await _call('resolvePlayback', [

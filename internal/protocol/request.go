@@ -1,6 +1,8 @@
 package protocol
 
 import (
+	"bytes"
+	"compress/gzip"
 	"net/url"
 	"strconv"
 	"strings"
@@ -563,6 +565,39 @@ func AlbumBody(albumID string) ([]byte, error) {
 		"need_video_detail_info": true,
 		"series_ids":             []int64{},
 	})
+}
+
+// LegacyPlaybackBody 是旧播放接口 /novel/player/video_model/v1/ 的请求体：
+// 完整 biz_param + gzip。2026-12-02 抓包实测，官方客户端就是用这个形状
+// 从 reading.snssdk.com 拿到播放模型的（同一轮里 V5 对官方返回空体）。
+func LegacyPlaybackBody(episodeID string) ([]byte, error) {
+	raw, err := jsonMarshal(map[string]any{
+		"video_id": episodeID,
+		"biz_param": map[string]any{
+			"detail_page_version":       0,
+			"device_level":              3,
+			"disable_digg_stat":         false,
+			"disable_video_relate_book": false,
+			"from_video_id":             "",
+			"need_all_video_definition": true,
+			"need_mp4_align":            false,
+			"use_server_dns":            false,
+			"video_platform":            3,
+			"video_id_type":             0,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+	var out bytes.Buffer
+	writer := gzip.NewWriter(&out)
+	if _, err = writer.Write(raw); err != nil {
+		return nil, err
+	}
+	if err = writer.Close(); err != nil {
+		return nil, err
+	}
+	return out.Bytes(), nil
 }
 
 func PlaybackBody(episodeID string) ([]byte, error) {

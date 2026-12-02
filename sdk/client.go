@@ -26,6 +26,9 @@ const (
 	defaultRegisterOrigin = "https://" + protocol.RegisterHost
 	// defaultDistributionOrigin 承载 /reading/distribution/ 和 activity_api。
 	defaultDistributionOrigin = "https://" + protocol.DistributionHost
+	// defaultLegacyOrigin 是旧播放接口的主机：官方客户端这轮把播放请求
+	// 打到 reading.snssdk.com（2026-12-02 抓包实测）。
+	defaultLegacyOrigin = "https://reading.snssdk.com"
 )
 
 // Client 执行匿名片库读取。只要注入的 transport 和 profile store 可以并发使用，
@@ -42,6 +45,7 @@ type Client struct {
 	apiOrigin      string
 	registerOrigin string
 	distOrigin     string
+	legacyOrigin   string
 	// device 是新档案注册时使用的设备（Options.Device）。
 	device model.Device
 	// retryAttempts 是单个请求最多执行的次数（1 表示不重试）。
@@ -82,6 +86,10 @@ func NewClient(opts Options) (*Client, error) {
 	if dist == "" {
 		dist = defaultDistributionOrigin
 	}
+	legacy := strings.TrimRight(opts.LegacyOrigin, "/")
+	if legacy == "" {
+		legacy = defaultLegacyOrigin
+	}
 	attempts := opts.RetryAttempts
 	if attempts <= 0 {
 		attempts = 1
@@ -110,7 +118,7 @@ func NewClient(opts Options) (*Client, error) {
 		playbackSigner: sign.NewPlaybackV5Signer(opts.Clock().UnixMilli()),
 		authProvider:   opts.AuthProvider,
 		logger:         opts.Logger, clock: opts.Clock,
-		apiOrigin: api, registerOrigin: reg, distOrigin: dist,
+		apiOrigin: api, registerOrigin: reg, distOrigin: dist, legacyOrigin: legacy,
 	}, nil
 }
 
