@@ -407,9 +407,11 @@ class Plugin::Impl final {
   }
 
   ~Impl() {
-    // 先摘掉 channel handler（不再受理新调用），再停 worker
-    // （join 掉在途任务），最后清点残留客户端。
-    channel_.SetMethodCallHandler(nullptr);
+    // Engine teardown owns removal of channel handlers. The registrar can
+    // destroy this plugin after the core messenger's engine is already gone;
+    // SetMethodCallHandler(nullptr) would call back into that dead engine.
+    // MethodChannel's default destructor intentionally does not unregister.
+    // Drain workers before releasing any remaining clients.
     worker_.Stop();
     std::unordered_map<int, std::shared_ptr<ClientEntry>> clients;
     {
