@@ -107,7 +107,7 @@ func NewClient(opts Options) (*Client, error) {
 		if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
 			return nil, fmt.Errorf("%w: SignerURL must be an http(s) address", ErrInvalidOptions)
 		}
-		transport = newRemoteSigner(transport, opts.SignerURL, opts.SignerToken)
+		transport = newRemoteSigner(transport, opts.SignerURL, opts.SignerToken, opts.SignerScope)
 	}
 	return &Client{
 		device:        opts.Device.OrDefault(),

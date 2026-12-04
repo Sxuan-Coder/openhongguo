@@ -28,6 +28,8 @@ type Config struct {
 	// SignerURL、SignerToken 见 sdk.Options：设置后由 openhongguo-signer 签名。
 	SignerURL   string `json:"signerUrl"`
 	SignerToken string `json:"signerToken"`
+	// SignerScope 见 sdk.Options："" / "playback" 只签播放，"all" 全量。
+	SignerScope string `json:"signerScope"`
 }
 
 // ParseConfig 解码 raw；raw 为空时返回零值。
@@ -52,6 +54,7 @@ func (cfg Config) Apply(opts *sdk.Options) {
 	opts.Device = cfg.Device
 	opts.SignerURL = cfg.SignerURL
 	opts.SignerToken = cfg.SignerToken
+	opts.SignerScope = cfg.SignerScope
 }
 
 // method 是一个可按名字调用的 SDK 方法：args 是参数数组的各项。

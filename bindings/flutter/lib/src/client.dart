@@ -137,6 +137,10 @@ class ClientOptions {
   /// 为空时用内置的签名实现；设置后，请求签名交给签名服务。
   final String? signerUrl;
 
+  /// 哪些请求交给签名服务：`playback`（默认，只签播放取址）或 `all`。
+  /// 目录、详情、弹幕用内置签名即可，只有播放接口需要真签名。
+  final String? signerScope;
+
   /// 签名服务的 token，服务端设置了 SIGNER_TOKEN 时才需要。
   final String? signerToken;
 
@@ -153,6 +157,7 @@ class ClientOptions {
     this.device,
     this.signerUrl,
     this.signerToken,
+    this.signerScope,
     this.log,
   });
 
@@ -164,6 +169,7 @@ class ClientOptions {
         'deviceResets': deviceResets,
         if (device != null) 'device': device!.toJson(),
         if (signerUrl != null) 'signerUrl': signerUrl,
+        if (signerScope != null) 'signerScope': signerScope,
         if (signerToken != null) 'signerToken': signerToken,
       });
 }

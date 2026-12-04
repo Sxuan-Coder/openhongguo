@@ -30,6 +30,12 @@ type Options struct {
 	SignerURL string
 	// SignerToken 是签名服务的 token，服务端设置了 SIGNER_TOKEN 时才需要。
 	SignerToken string
+	// SignerScope 限定哪些请求交给签名服务：
+	//   "" / "playback"  只签播放取址（/novel/player/video_model、/multi_video_model），
+	//                    其余请求继续用内置签名（目录、详情、弹幕都能用内置签名）
+	//   "all"            所有带签名的请求都交给签名服务
+	// 2026-12-03 线上统计：全量签名里只有 27% 是播放，其余用内置签名即可。
+	SignerScope string
 	// AuthProvider 附加账号状态；为 nil 时使用 AnonymousProvider。
 	AuthProvider AuthProvider
 	// Logger 接收诊断信息；为 nil 时不记录日志。

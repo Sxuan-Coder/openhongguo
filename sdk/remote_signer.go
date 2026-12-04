@@ -20,16 +20,43 @@ type remoteSigner struct {
 	next     Transport
 	endpoint string
 	token    string
+	// signAll 为 true 时所有带签名的请求都交给签名服务；
+	// 否则只有播放取址走签名服务（服务的 CPU 主要花在这里）。
+	signAll bool
 }
 
-func newRemoteSigner(next Transport, endpoint, token string) *remoteSigner {
-	return &remoteSigner{next: next, endpoint: strings.TrimRight(endpoint, "/"), token: token}
+func newRemoteSigner(next Transport, endpoint, token, scope string) *remoteSigner {
+	return &remoteSigner{
+		next:     next,
+		endpoint: strings.TrimRight(endpoint, "/"),
+		token:    token,
+		signAll:  strings.EqualFold(strings.TrimSpace(scope), "all"),
+	}
+}
+
+// isPlaybackPath 判断请求是不是播放取址（决定要不要交给签名服务）。
+func isPlaybackPath(rawURL string) bool {
+	path := rawURL
+	if i := strings.Index(path, "?"); i >= 0 {
+		path = path[:i]
+	}
+	if i := strings.Index(path, "://"); i >= 0 {
+		rest := path[i+3:]
+		if j := strings.Index(rest, "/"); j >= 0 {
+			path = rest[j:]
+		} else {
+			path = ""
+		}
+	}
+	return strings.Contains(path, "/novel/player/video_model") ||
+		strings.Contains(path, "/novel/player/multi_video_model")
 }
 
 // Do 为带签名头的请求重新签名，再交给下层 Transport 发送。签名失败时
 // 不发送请求，返回的错误包含 ErrSignerUnavailable 和签名服务给出的原因。
 func (t *remoteSigner) Do(ctx context.Context, req *Request) (*Response, error) {
-	if req != nil && hasHeader(req.Headers, "x-medusa") {
+	if req != nil && hasHeader(req.Headers, "x-medusa") &&
+		(t.signAll || isPlaybackPath(req.URL)) {
 		if err := t.sign(ctx, req); err != nil {
 			return nil, fmt.Errorf("%w: %v", ErrSignerUnavailable, err)
 		}
