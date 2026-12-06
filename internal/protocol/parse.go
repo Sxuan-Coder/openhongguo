@@ -104,8 +104,13 @@ func (f *flexInt64) UnmarshalJSON(b []byte) error {
 }
 
 type catalogVideo struct {
-	SeriesID    flexString `json:"series_id"`
-	Title       string     `json:"title"`
+	SeriesID flexString `json:"series_id"`
+	Title    string     `json:"title"`
+	// BookStore 商城频道（电影 tab_type 14 等）没有嵌套 video_detail，
+	// 封面 / 集数 / 简介直接放在顶层（实测 2026-12-07 抓包）。
+	Cover       string `json:"cover"`
+	EpisodeCnt  int    `json:"episode_cnt"`
+	Intro       string `json:"video_desc"`
 	VideoDetail struct {
 		Title        string            `json:"series_title"`
 		Intro        string            `json:"series_intro"`
@@ -286,13 +291,24 @@ func appendCatalogCell(page *CatalogPage, cell catalogCell) {
 		if id == "" || title == "" {
 			continue
 		}
+		intro := v.VideoDetail.Intro
+		if intro == "" {
+			intro = v.Intro
+		}
+		cover := v.VideoDetail.Cover
+		if cover == "" {
+			cover = v.Cover
+		}
 		count := v.VideoDetail.EpisodeCount
+		if count == 0 {
+			count = v.EpisodeCnt
+		}
 		if count == 0 {
 			count = len(v.VideoDetail.VideoList)
 		}
 		page.Items = append(page.Items, model.SeriesSummary{
-			ID: id, Title: title, Description: v.VideoDetail.Intro,
-			CoverURL: v.VideoDetail.Cover, EpisodeCount: count,
+			ID: id, Title: title, Description: intro,
+			CoverURL: cover, EpisodeCount: count,
 		})
 	}
 	if cell.VideoDetail != nil {

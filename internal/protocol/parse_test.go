@@ -55,6 +55,25 @@ func TestParseDiscoverKeepsDetailListTitle(t *testing.T) {
 	}
 }
 
+// BookStore 商城频道（电影 tab_type 14 等）是扁平 video_data：封面/集数在顶层。
+func TestParseDiscoverReadsFlatVideoFields(t *testing.T) {
+	raw := []byte(`{"code":0,"data":{"tab_item":[{"tab_type":14,"has_more":false,"cell_data":[{"cell_id_str":"7100000000000401","show_type":1,"video_data":[{"series_id":"7100000000000104","title":"Fixture Flat Movie","cover":"https://cdn.example/flat-cover.heic","episode_cnt":1,"video_desc":"Fixture flat intro","video_detail":null}]}]}]}}`)
+	page, err := ParseDiscoverTab(raw, 14)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(page.Items) != 1 {
+		t.Fatalf("items = %d", len(page.Items))
+	}
+	item := page.Items[0]
+	if item.ID != "7100000000000104" || item.Title != "Fixture Flat Movie" {
+		t.Fatalf("item = %+v", item)
+	}
+	if item.CoverURL == "" || item.EpisodeCount != 1 {
+		t.Fatalf("cover=%q count=%d", item.CoverURL, item.EpisodeCount)
+	}
+}
+
 func TestParseCellChangeReadsUnlimitedPage(t *testing.T) {
 	raw := []byte(`{"code":0,"data":{"has_more":true,"next_offset":6,"cell_view":{"cell_data":[{"video_data":{"series_id":"7100000000000102","video_detail":{"series_title":"Fixture River Market"}}},{"video_detail":{"video_detail_list":[{"series_id_str":"7100000000000103","series_title":"Fixture North Gate"}]}}]}}}`)
 	page, err := ParseCellChange(raw)
