@@ -31,3 +31,5 @@ flutter:
         pluginClass: OpenhongguoPlugin
       windows:
         pluginClass: OpenhongguoPlugin
+      linux:
+        pluginClass: OpenhongguoPlugin

@@ -1,0 +1,2 @@
+# 由 build_lib.sh 从 bindings/windowspoc 的 Go 源码生成，不入库。
+libopenhongguo.so
