@@ -147,3 +147,13 @@ func TestSignPlaybackPOSTShape(t *testing.T) {
 		t.Fatal("POST must keep x-ss-stub")
 	}
 }
+
+func TestArgusBindsDeviceTypeWhenPresent(t *testing.T) {
+	const baseQuery = "aid=8662&device_id=7000000000000000001&iid=7000000000000000002&version_name=7.4.3.32&ts=1700000000"
+	body := []byte(`{"video_id":"7543196048185887806"}`)
+	fallback := testArgus(baseQuery, body, 1_700_000_000, 7)
+	explicit := testArgus(baseQuery+"&device_type=23127PN0CC", body, 1_700_000_000, 7)
+	if explicit == fallback {
+		t.Fatal("argus ignored query device_type")
+	}
+}
