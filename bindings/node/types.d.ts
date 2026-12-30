@@ -45,6 +45,74 @@ export interface CategoryPage {
 }
 
 /**
+ * Comment 是一条短剧剧评或单集评论。
+ */
+export interface Comment {
+  id: string;
+  text: string;
+  /**
+   * UserName、UserAvatar 和 UserBadge 是发表评论用户的公开展示信息。
+   */
+  user_name?: string;
+  user_avatar?: string;
+  /**
+   * UserBadge 是用户的头衔徽标（如 "出品方"），没有时为空。
+   */
+  user_badge?: string;
+  /**
+   * Score 和 ScoreSuffix 仅整剧剧评携带（例如 "10"、"观看2小时后点评"）。
+   */
+  score?: string;
+  score_suffix?: string;
+  /**
+   * CreatedAt 是发表时间。
+   */
+  created_at?: string;
+  /**
+   * Likes 是点赞数；ReplyCount 是该条评论下的回复总数。
+   */
+  likes?: number;
+  reply_count?: number;
+}
+
+/**
+ * CommentPage 是一页短剧剧评或单集评论。
+ */
+export interface CommentPage {
+  items: Comment[];
+  total?: number;
+  has_more: boolean;
+  cursor?: string;
+}
+
+/**
+ * CommentReply 是一条评论下的楼中楼回复。
+ */
+export interface CommentReply {
+  id: string;
+  text: string;
+  user_name?: string;
+  user_avatar?: string;
+  user_badge?: string;
+  /**
+   * ReplyToUser 是回复另一条楼中楼回复时的被回复人昵称；直接回复主评论时为空。
+   */
+  reply_to_user?: string;
+  created_at?: string;
+  likes?: number;
+}
+
+/**
+ * CommentReplyPage 是一条评论下的一页楼中楼回复。
+ */
+export interface CommentReplyPage {
+  items: CommentReply[];
+  total?: number;
+  has_more: boolean;
+  cursor?: string;
+}
+
+/**
  * ContentKey 是受保护播放模型的 CENC（cenc-aes-ctr）内容密钥，
  * 由 sdk.ContentKey 还原。
  */
@@ -897,6 +965,28 @@ export interface EpisodeOptions {
 export interface DanmakuOptions {
   cursor?: string;
   startMs?: number;
+  pageSize?: number;
+}
+
+/**
+ * CommentOptions 选择一页短剧剧评或单集评论。
+ *
+ * Cursor 是上一页给出的游标，为空时读取第一页。
+ * PageSize 是一页请求的条数，0 取默认值（20）。
+ */
+export interface CommentOptions {
+  cursor?: string;
+  pageSize?: number;
+}
+
+/**
+ * ReplyOptions 选择一条评论下的一页楼中楼回复。
+ *
+ * Cursor 是上一页给出的游标，为空时读取第一页。
+ * PageSize 是一页请求的条数，0 取默认值（20）。
+ */
+export interface ReplyOptions {
+  cursor?: string;
   pageSize?: number;
 }
 

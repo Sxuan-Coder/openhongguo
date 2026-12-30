@@ -97,6 +97,172 @@ public struct CategoryPage: Codable, Hashable, Sendable {
     }
 }
 
+/// Comment 是一条短剧剧评或单集评论。
+public struct Comment: Codable, Hashable, Sendable {
+    public var id: String
+    public var text: String
+    /// UserName、UserAvatar 和 UserBadge 是发表评论用户的公开展示信息。
+    public var userName: String
+    public var userAvatar: String
+    /// UserBadge 是用户的头衔徽标（如 "出品方"），没有时为空。
+    public var userBadge: String
+    /// Score 和 ScoreSuffix 仅整剧剧评携带（例如 "10"、"观看2小时后点评"）。
+    public var score: String
+    public var scoreSuffix: String
+    /// CreatedAt 是发表时间。
+    public var createdAt: String
+    /// Likes 是点赞数；ReplyCount 是该条评论下的回复总数。
+    public var likes: Int
+    public var replyCount: Int
+
+    public init(id: String = "", text: String = "", userName: String = "", userAvatar: String = "", userBadge: String = "", score: String = "", scoreSuffix: String = "", createdAt: String = "", likes: Int = 0, replyCount: Int = 0) {
+        self.id = id
+        self.text = text
+        self.userName = userName
+        self.userAvatar = userAvatar
+        self.userBadge = userBadge
+        self.score = score
+        self.scoreSuffix = scoreSuffix
+        self.createdAt = createdAt
+        self.likes = likes
+        self.replyCount = replyCount
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case id
+        case text
+        case userName = "user_name"
+        case userAvatar = "user_avatar"
+        case userBadge = "user_badge"
+        case score
+        case scoreSuffix = "score_suffix"
+        case createdAt = "created_at"
+        case likes
+        case replyCount = "reply_count"
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.id = try c.decodeIfPresent(String.self, forKey: .id) ?? ""
+        self.text = try c.decodeIfPresent(String.self, forKey: .text) ?? ""
+        self.userName = try c.decodeIfPresent(String.self, forKey: .userName) ?? ""
+        self.userAvatar = try c.decodeIfPresent(String.self, forKey: .userAvatar) ?? ""
+        self.userBadge = try c.decodeIfPresent(String.self, forKey: .userBadge) ?? ""
+        self.score = try c.decodeIfPresent(String.self, forKey: .score) ?? ""
+        self.scoreSuffix = try c.decodeIfPresent(String.self, forKey: .scoreSuffix) ?? ""
+        self.createdAt = try c.decodeIfPresent(String.self, forKey: .createdAt) ?? ""
+        self.likes = try c.decodeIfPresent(Int.self, forKey: .likes) ?? 0
+        self.replyCount = try c.decodeIfPresent(Int.self, forKey: .replyCount) ?? 0
+    }
+}
+
+/// CommentPage 是一页短剧剧评或单集评论。
+public struct CommentPage: Codable, Hashable, Sendable {
+    public var items: [Comment]
+    public var total: Int
+    public var hasMore: Bool
+    public var cursor: String
+
+    public init(items: [Comment] = [], total: Int = 0, hasMore: Bool = false, cursor: String = "") {
+        self.items = items
+        self.total = total
+        self.hasMore = hasMore
+        self.cursor = cursor
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case items
+        case total
+        case hasMore = "has_more"
+        case cursor
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.items = try c.decodeIfPresent([Comment].self, forKey: .items) ?? []
+        self.total = try c.decodeIfPresent(Int.self, forKey: .total) ?? 0
+        self.hasMore = try c.decodeIfPresent(Bool.self, forKey: .hasMore) ?? false
+        self.cursor = try c.decodeIfPresent(String.self, forKey: .cursor) ?? ""
+    }
+}
+
+/// CommentReply 是一条评论下的楼中楼回复。
+public struct CommentReply: Codable, Hashable, Sendable {
+    public var id: String
+    public var text: String
+    public var userName: String
+    public var userAvatar: String
+    public var userBadge: String
+    /// ReplyToUser 是回复另一条楼中楼回复时的被回复人昵称；直接回复主评论时为空。
+    public var replyToUser: String
+    public var createdAt: String
+    public var likes: Int
+
+    public init(id: String = "", text: String = "", userName: String = "", userAvatar: String = "", userBadge: String = "", replyToUser: String = "", createdAt: String = "", likes: Int = 0) {
+        self.id = id
+        self.text = text
+        self.userName = userName
+        self.userAvatar = userAvatar
+        self.userBadge = userBadge
+        self.replyToUser = replyToUser
+        self.createdAt = createdAt
+        self.likes = likes
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case id
+        case text
+        case userName = "user_name"
+        case userAvatar = "user_avatar"
+        case userBadge = "user_badge"
+        case replyToUser = "reply_to_user"
+        case createdAt = "created_at"
+        case likes
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.id = try c.decodeIfPresent(String.self, forKey: .id) ?? ""
+        self.text = try c.decodeIfPresent(String.self, forKey: .text) ?? ""
+        self.userName = try c.decodeIfPresent(String.self, forKey: .userName) ?? ""
+        self.userAvatar = try c.decodeIfPresent(String.self, forKey: .userAvatar) ?? ""
+        self.userBadge = try c.decodeIfPresent(String.self, forKey: .userBadge) ?? ""
+        self.replyToUser = try c.decodeIfPresent(String.self, forKey: .replyToUser) ?? ""
+        self.createdAt = try c.decodeIfPresent(String.self, forKey: .createdAt) ?? ""
+        self.likes = try c.decodeIfPresent(Int.self, forKey: .likes) ?? 0
+    }
+}
+
+/// CommentReplyPage 是一条评论下的一页楼中楼回复。
+public struct CommentReplyPage: Codable, Hashable, Sendable {
+    public var items: [CommentReply]
+    public var total: Int
+    public var hasMore: Bool
+    public var cursor: String
+
+    public init(items: [CommentReply] = [], total: Int = 0, hasMore: Bool = false, cursor: String = "") {
+        self.items = items
+        self.total = total
+        self.hasMore = hasMore
+        self.cursor = cursor
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case items
+        case total
+        case hasMore = "has_more"
+        case cursor
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.items = try c.decodeIfPresent([CommentReply].self, forKey: .items) ?? []
+        self.total = try c.decodeIfPresent(Int.self, forKey: .total) ?? 0
+        self.hasMore = try c.decodeIfPresent(Bool.self, forKey: .hasMore) ?? false
+        self.cursor = try c.decodeIfPresent(String.self, forKey: .cursor) ?? ""
+    }
+}
+
 /// ContentKey 是受保护播放模型的 CENC（cenc-aes-ctr）内容密钥，
 /// 由 sdk.ContentKey 还原。
 public struct ContentKey: Codable, Hashable, Sendable {
@@ -1838,6 +2004,34 @@ public struct DanmakuOptions: Encodable, Hashable, Sendable {
     public init(cursor: String? = nil, startMs: Int? = nil, pageSize: Int? = nil) {
         self.cursor = cursor
         self.startMs = startMs
+        self.pageSize = pageSize
+    }
+}
+
+/// CommentOptions 选择一页短剧剧评或单集评论。
+///
+/// Cursor 是上一页给出的游标，为空时读取第一页。
+/// PageSize 是一页请求的条数，0 取默认值（20）。
+public struct CommentOptions: Encodable, Hashable, Sendable {
+    public var cursor: String?
+    public var pageSize: Int?
+
+    public init(cursor: String? = nil, pageSize: Int? = nil) {
+        self.cursor = cursor
+        self.pageSize = pageSize
+    }
+}
+
+/// ReplyOptions 选择一条评论下的一页楼中楼回复。
+///
+/// Cursor 是上一页给出的游标，为空时读取第一页。
+/// PageSize 是一页请求的条数，0 取默认值（20）。
+public struct ReplyOptions: Encodable, Hashable, Sendable {
+    public var cursor: String?
+    public var pageSize: Int?
+
+    public init(cursor: String? = nil, pageSize: Int? = nil) {
+        self.cursor = cursor
         self.pageSize = pageSize
     }
 }

@@ -40,6 +40,60 @@ CategoryPage 是一个分类落地页及其筛选项。
 | `has_more` | `hasMore` | bool |  |
 | `next_offset` | `nextOffset` | int | NextOffset 是下一页的偏移量，即 LandingOptions.Cursor 的值。 |
 
+### Comment
+
+Comment 是一条短剧剧评或单集评论。
+
+| 字段 | 驼峰 | 类型 | 说明 |
+|---|---|---|---|
+| `id` | `id` | string |  |
+| `text` | `text` | string |  |
+| `user_name` | `userName` | string | UserName、UserAvatar 和 UserBadge 是发表评论用户的公开展示信息。 |
+| `user_avatar` | `userAvatar` | string |  |
+| `user_badge` | `userBadge` | string | UserBadge 是用户的头衔徽标（如 "出品方"），没有时为空。 |
+| `score` | `score` | string | Score 和 ScoreSuffix 仅整剧剧评携带（例如 "10"、"观看2小时后点评"）。 |
+| `score_suffix` | `scoreSuffix` | string |  |
+| `created_at` | `createdAt` | 时间（RFC 3339 字符串） | CreatedAt 是发表时间。 |
+| `likes` | `likes` | int64 | Likes 是点赞数；ReplyCount 是该条评论下的回复总数。 |
+| `reply_count` | `replyCount` | int64 |  |
+
+### CommentPage
+
+CommentPage 是一页短剧剧评或单集评论。
+
+| 字段 | 驼峰 | 类型 | 说明 |
+|---|---|---|---|
+| `items` | `items` | [Comment](#comment) 列表 |  |
+| `total` | `total` | int64 |  |
+| `has_more` | `hasMore` | bool |  |
+| `cursor` | `cursor` | string |  |
+
+### CommentReply
+
+CommentReply 是一条评论下的楼中楼回复。
+
+| 字段 | 驼峰 | 类型 | 说明 |
+|---|---|---|---|
+| `id` | `id` | string |  |
+| `text` | `text` | string |  |
+| `user_name` | `userName` | string |  |
+| `user_avatar` | `userAvatar` | string |  |
+| `user_badge` | `userBadge` | string |  |
+| `reply_to_user` | `replyToUser` | string | ReplyToUser 是回复另一条楼中楼回复时的被回复人昵称；直接回复主评论时为空。 |
+| `created_at` | `createdAt` | 时间（RFC 3339 字符串） |  |
+| `likes` | `likes` | int64 |  |
+
+### CommentReplyPage
+
+CommentReplyPage 是一条评论下的一页楼中楼回复。
+
+| 字段 | 驼峰 | 类型 | 说明 |
+|---|---|---|---|
+| `items` | `items` | [CommentReply](#commentreply) 列表 |  |
+| `total` | `total` | int64 |  |
+| `has_more` | `hasMore` | bool |  |
+| `cursor` | `cursor` | string |  |
+
 ### ContentKey
 
 ContentKey 是受保护播放模型的 CENC（cenc-aes-ctr）内容密钥，由 sdk.ContentKey 还原。
@@ -660,6 +714,28 @@ PageSize 是一页最多几条，0 取官方播放器的 90；服务端每页给
 |---|---|---|
 | `cursor` | string |  |
 | `startMs` | int64 |  |
+| `pageSize` | int |  |
+
+### CommentOptions
+
+CommentOptions 选择一页短剧剧评或单集评论。
+
+Cursor 是上一页给出的游标，为空时读取第一页。PageSize 是一页请求的条数，0 取默认值（20）。
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `cursor` | string |  |
+| `pageSize` | int |  |
+
+### ReplyOptions
+
+ReplyOptions 选择一条评论下的一页楼中楼回复。
+
+Cursor 是上一页给出的游标，为空时读取第一页。PageSize 是一页请求的条数，0 取默认值（20）。
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `cursor` | string |  |
 | `pageSize` | int |  |
 
 ### LandingOptions

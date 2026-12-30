@@ -368,6 +368,9 @@ if errors.Is(err, sdk.ErrSignerUnavailable) {
 | `GetSeriesBatch` | `getSeriesBatch(seriesIds)` | 加载多部短剧及其分集，按请求顺序返回 |
 | `ListEpisodes` | `listEpisodes(seriesId, options)` | 加载一部短剧的分集列表 |
 | `ListDanmaku` | `listDanmaku(seriesId, episodeId, options)` | 加载一集的弹幕，一次一页 |
+| `ListSeriesComments` | `listSeriesComments(seriesId, options)` | 加载一部短剧的整剧剧评，一次一页 |
+| `ListEpisodeComments` | `listEpisodeComments(seriesId, episodeId, options)` | 加载一集短剧的单集评论，一次一页 |
+| `ListCommentReplies` | `listCommentReplies(seriesId, commentId, options)` | 加载一条剧评或单集评论下的楼中楼回复，一次一页 |
 | `Seasons` | `seasons(seriesId)` | 列出多季短剧的全部季 |
 | `SeriesRecommend` | `seriesRecommend(seriesId)` | 加载一部短剧的相关推荐 |
 | `GetAlbum` | `getAlbum(albumId)` | 加载一个合集（多季合集）及其各季 |
@@ -396,7 +399,7 @@ if errors.Is(err, sdk.ErrSignerUnavailable) {
 
 | Go | 其他语言 | 作用 |
 |---|---|---|
-| `ResolvePlayback` | `resolvePlayback(episodeId)` | 加载一集的各清晰度地址、编码和码率 |
+| `ResolvePlayback` | `resolvePlayback(episodeId, options)` | 加载一集的各清晰度地址、编码和码率 |
 | `ContentKey` | 并入 `resolvePlayback` 的结果 | 从播放模型算出加密分集的内容密钥 |
 | `ResetDevice` | `resetDevice()` | 丢弃当前匿名设备，并注册一台新设备 |
 <!-- /gen:methods-go -->

@@ -44,6 +44,12 @@ const (
 	// PathDanmaku is the comment list the player's 弹幕 layer reads; %s is
 	// the episode id (observed 2026-11-11).
 	PathDanmaku = "/novel/commentapi/comment/list/%s/v1/"
+	// PathCommentList is the unified comment list endpoint for series reviews
+	// and episode comments; %s is the series or episode id.
+	PathCommentList = PathDanmaku
+	// PathCommentReply is the reply list endpoint for a comment; %s is the
+	// parent comment id.
+	PathCommentReply = "/novel/commentapi/reply/list/%s/v1/"
 	// DefaultRankCell is the bookmall cell the 经典 channel serves for the
 	// ranking page (observed: algo 179 推荐榜).
 	DefaultRankCell = "7224069876808155173"

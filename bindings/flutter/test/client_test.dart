@@ -116,6 +116,62 @@ void main() {
     expect((args[1] as Map)['channel'], 'video_tab');
   });
 
+  test('评论与楼中楼回复参数编码与结果解码', () async {
+    final calls = fake((method, _) {
+      if (method == 'listCommentReplies') {
+        return {
+          'items': [
+            {
+              'id': 'r1',
+              'text': '同意',
+              'user_name': '观众乙',
+              'reply_to_user': '观众甲',
+              'likes': 5,
+            }
+          ],
+          'total': 1,
+          'has_more': false,
+        };
+      }
+      return {
+        'items': [
+          {
+            'id': 'c1',
+            'text': '剧情紧凑',
+            'user_name': '观众甲',
+            'user_avatar': 'https://img.invalid/a.png',
+            'user_badge': '出品方',
+            'score': '10',
+            'score_suffix': '观看2小时后点评',
+            'likes': 99,
+            'reply_count': 3,
+          }
+        ],
+        'total': 42,
+        'has_more': true,
+        'cursor': 'next1',
+      };
+    });
+    final c = await OpenhongguoClient.create();
+
+    final sp = await c.listSeriesComments('100', const CommentOptions(pageSize: 10));
+    expect(sp.total, 42);
+    expect(sp.hasMore, isTrue);
+    expect(sp.cursor, 'next1');
+    expect(sp.items.single.score, '10');
+    expect(sp.items.single.userBadge, '出品方');
+
+    final ep = await c.listEpisodeComments('100', '200', const CommentOptions(cursor: 'next1'));
+    expect(ep.items.single.text, '剧情紧凑');
+    final epCall = calls.last.arguments as Map;
+    expect(epCall['method'], 'listEpisodeComments');
+    expect(jsonDecode(epCall['args'] as String), ['100', '200', {'cursor': 'next1'}]);
+
+    final rp = await c.listCommentReplies('100', 'c1', const ReplyOptions(pageSize: 20));
+    expect(rp.items.single.replyToUser, '观众甲');
+    expect(rp.items.single.likes, 5);
+  });
+
   test('日志交给对应的客户端', () async {
     fake((_, __) => null);
     final lines = <String>[];

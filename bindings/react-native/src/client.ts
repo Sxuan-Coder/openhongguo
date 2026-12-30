@@ -3,6 +3,9 @@
 import type {
   Album,
   CategoryPage,
+  CommentOptions,
+  CommentPage,
+  CommentReplyPage,
   ContentKey,
   DanmakuOptions,
   DanmakuPage,
@@ -21,6 +24,7 @@ import type {
   RankList,
   Ranking,
   Recommend,
+  ReplyOptions,
   SearchOptions,
   Series,
   SeriesDetail,
@@ -233,6 +237,18 @@ export class Client {
   /** 一集的弹幕，一页；翻到 hasMore 为假为止。 */
   listDanmaku(seriesId: string, episodeId: string, options: DanmakuOptions = {}): Promise<DanmakuPage> {
     return this.#invoke('listDanmaku', seriesId, episodeId, options);
+  }
+  /** 一部短剧的整剧剧评，一页。 */
+  listSeriesComments(seriesId: string, options: CommentOptions = {}): Promise<CommentPage> {
+    return this.#invoke('listSeriesComments', seriesId, options);
+  }
+  /** 一集短剧的单集评论，一页。 */
+  listEpisodeComments(seriesId: string, episodeId: string, options: CommentOptions = {}): Promise<CommentPage> {
+    return this.#invoke('listEpisodeComments', seriesId, episodeId, options);
+  }
+  /** 一条评论下的楼中楼回复，一页。 */
+  listCommentReplies(seriesId: string, commentId: string, options: ReplyOptions = {}): Promise<CommentReplyPage> {
+    return this.#invoke('listCommentReplies', seriesId, commentId, options);
   }
   /** 多季剧的全部季。 */
   seasons(seriesId: string): Promise<Album> {

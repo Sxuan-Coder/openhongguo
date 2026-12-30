@@ -89,6 +89,57 @@ func TestCall(t *testing.T) {
 		t.Fatalf("listDanmaku = %+v", danmaku)
 	}
 
+	var seriesComments struct {
+		Items []struct {
+			ID         string `json:"id"`
+			Text       string `json:"text"`
+			Score      string `json:"score"`
+			UserBadge  string `json:"user_badge"`
+			ReplyCount int64  `json:"reply_count"`
+		} `json:"items"`
+		Total   int64  `json:"total"`
+		HasMore bool   `json:"has_more"`
+		Cursor  string `json:"cursor"`
+	}
+	if err := call(t, c, "listSeriesComments", `["7100000000000101",{"pageSize":20}]`, &seriesComments); err != nil {
+		t.Fatal(err)
+	}
+	if len(seriesComments.Items) != 1 || seriesComments.Items[0].ID != "7100000000003001" ||
+		seriesComments.Items[0].Score != "10" || seriesComments.Items[0].UserBadge != "出品方" ||
+		seriesComments.Total != 42 || !seriesComments.HasMore {
+		t.Fatalf("listSeriesComments = %+v", seriesComments)
+	}
+
+	var episodeComments struct {
+		Items []struct {
+			ID   string `json:"id"`
+			Text string `json:"text"`
+		} `json:"items"`
+		Total int64 `json:"total"`
+	}
+	if err := call(t, c, "listEpisodeComments", `["7100000000000101","7100000000000202",{"pageSize":20}]`, &episodeComments); err != nil {
+		t.Fatal(err)
+	}
+	if len(episodeComments.Items) != 1 || episodeComments.Items[0].ID != "7100000000003002" || episodeComments.Total != 88 {
+		t.Fatalf("listEpisodeComments = %+v", episodeComments)
+	}
+
+	var replies struct {
+		Items []struct {
+			ID          string `json:"id"`
+			Text        string `json:"text"`
+			ReplyToUser string `json:"reply_to_user"`
+		} `json:"items"`
+		Total   int64 `json:"total"`
+		HasMore bool  `json:"has_more"`
+	}
+	if err := call(t, c, "listCommentReplies", `["7100000000000101","7100000000003001",{"pageSize":20}]`, &replies); err != nil {
+		t.Fatal(err)
+	}
+	if len(replies.Items) != 1 || replies.Items[0].ReplyToUser != "测试剧评人" || replies.Total != 1 || replies.HasMore {
+		t.Fatalf("listCommentReplies = %+v", replies)
+	}
+
 	var pb struct {
 		Playback        struct{ Protected bool } `json:"playback"`
 		ContentKey      *struct{}                `json:"contentKey"`

@@ -239,6 +239,15 @@ export class Client {
   listDanmaku(seriesId, episodeId, options = {}) {
     return this.#invoke('listDanmaku', seriesId, episodeId, options);
   }
+  listSeriesComments(seriesId, options = {}) {
+    return this.#invoke('listSeriesComments', seriesId, options);
+  }
+  listEpisodeComments(seriesId, episodeId, options = {}) {
+    return this.#invoke('listEpisodeComments', seriesId, episodeId, options);
+  }
+  listCommentReplies(seriesId, commentId, options = {}) {
+    return this.#invoke('listCommentReplies', seriesId, commentId, options);
+  }
   seasons(seriesId) {
     return this.#invoke('seasons', seriesId);
   }

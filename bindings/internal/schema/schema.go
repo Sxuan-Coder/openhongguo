@@ -21,7 +21,7 @@ import (
 
 // QueryTypes 是 sdk 包里作为参数传入的结构体。
 var QueryTypes = []string{
-	"DiscoverOptions", "SearchOptions", "EpisodeOptions", "DanmakuOptions", "LandingOptions",
+	"DiscoverOptions", "SearchOptions", "EpisodeOptions", "DanmakuOptions", "CommentOptions", "ReplyOptions", "LandingOptions",
 	"NewReleaseQuery", "ShortFilterQuery", "ShortRankQuery",
 }
 

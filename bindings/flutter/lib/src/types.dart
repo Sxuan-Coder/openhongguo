@@ -99,6 +99,176 @@ class CategoryPage {
       };
 }
 
+/// Comment 是一条短剧剧评或单集评论。
+class Comment {
+  final String id;
+  final String text;
+  /// UserName、UserAvatar 和 UserBadge 是发表评论用户的公开展示信息。
+  final String userName;
+  final String userAvatar;
+  /// UserBadge 是用户的头衔徽标（如 "出品方"），没有时为空。
+  final String userBadge;
+  /// Score 和 ScoreSuffix 仅整剧剧评携带（例如 "10"、"观看2小时后点评"）。
+  final String score;
+  final String scoreSuffix;
+  /// CreatedAt 是发表时间。
+  final String createdAt;
+  /// Likes 是点赞数；ReplyCount 是该条评论下的回复总数。
+  final int likes;
+  final int replyCount;
+
+  const Comment({
+    this.id = '',
+    this.text = '',
+    this.userName = '',
+    this.userAvatar = '',
+    this.userBadge = '',
+    this.score = '',
+    this.scoreSuffix = '',
+    this.createdAt = '',
+    this.likes = 0,
+    this.replyCount = 0,
+  });
+
+  /// 从 Go SDK 输出的 JSON 解码；缺省的字段取零值。
+  factory Comment.fromJson(Map<String, dynamic> j) => Comment(
+        id: _asString(j['id']),
+        text: _asString(j['text']),
+        userName: _asString(j['user_name']),
+        userAvatar: _asString(j['user_avatar']),
+        userBadge: _asString(j['user_badge']),
+        score: _asString(j['score']),
+        scoreSuffix: _asString(j['score_suffix']),
+        createdAt: _asString(j['created_at']),
+        likes: _asInt(j['likes']),
+        replyCount: _asInt(j['reply_count']),
+      );
+
+  /// 编码成与 Go SDK 相同的 JSON。
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'text': text,
+        'user_name': userName,
+        'user_avatar': userAvatar,
+        'user_badge': userBadge,
+        'score': score,
+        'score_suffix': scoreSuffix,
+        'created_at': createdAt,
+        'likes': likes,
+        'reply_count': replyCount,
+      };
+}
+
+/// CommentPage 是一页短剧剧评或单集评论。
+class CommentPage {
+  final List<Comment> items;
+  final int total;
+  final bool hasMore;
+  final String cursor;
+
+  const CommentPage({
+    this.items = const [],
+    this.total = 0,
+    this.hasMore = false,
+    this.cursor = '',
+  });
+
+  /// 从 Go SDK 输出的 JSON 解码；缺省的字段取零值。
+  factory CommentPage.fromJson(Map<String, dynamic> j) => CommentPage(
+        items: _asList(j['items'], (e) => Comment.fromJson(_asMap(e))),
+        total: _asInt(j['total']),
+        hasMore: _asBool(j['has_more']),
+        cursor: _asString(j['cursor']),
+      );
+
+  /// 编码成与 Go SDK 相同的 JSON。
+  Map<String, dynamic> toJson() => {
+        'items': items.map((e) => e.toJson()).toList(),
+        'total': total,
+        'has_more': hasMore,
+        'cursor': cursor,
+      };
+}
+
+/// CommentReply 是一条评论下的楼中楼回复。
+class CommentReply {
+  final String id;
+  final String text;
+  final String userName;
+  final String userAvatar;
+  final String userBadge;
+  /// ReplyToUser 是回复另一条楼中楼回复时的被回复人昵称；直接回复主评论时为空。
+  final String replyToUser;
+  final String createdAt;
+  final int likes;
+
+  const CommentReply({
+    this.id = '',
+    this.text = '',
+    this.userName = '',
+    this.userAvatar = '',
+    this.userBadge = '',
+    this.replyToUser = '',
+    this.createdAt = '',
+    this.likes = 0,
+  });
+
+  /// 从 Go SDK 输出的 JSON 解码；缺省的字段取零值。
+  factory CommentReply.fromJson(Map<String, dynamic> j) => CommentReply(
+        id: _asString(j['id']),
+        text: _asString(j['text']),
+        userName: _asString(j['user_name']),
+        userAvatar: _asString(j['user_avatar']),
+        userBadge: _asString(j['user_badge']),
+        replyToUser: _asString(j['reply_to_user']),
+        createdAt: _asString(j['created_at']),
+        likes: _asInt(j['likes']),
+      );
+
+  /// 编码成与 Go SDK 相同的 JSON。
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'text': text,
+        'user_name': userName,
+        'user_avatar': userAvatar,
+        'user_badge': userBadge,
+        'reply_to_user': replyToUser,
+        'created_at': createdAt,
+        'likes': likes,
+      };
+}
+
+/// CommentReplyPage 是一条评论下的一页楼中楼回复。
+class CommentReplyPage {
+  final List<CommentReply> items;
+  final int total;
+  final bool hasMore;
+  final String cursor;
+
+  const CommentReplyPage({
+    this.items = const [],
+    this.total = 0,
+    this.hasMore = false,
+    this.cursor = '',
+  });
+
+  /// 从 Go SDK 输出的 JSON 解码；缺省的字段取零值。
+  factory CommentReplyPage.fromJson(Map<String, dynamic> j) => CommentReplyPage(
+        items: _asList(j['items'], (e) => CommentReply.fromJson(_asMap(e))),
+        total: _asInt(j['total']),
+        hasMore: _asBool(j['has_more']),
+        cursor: _asString(j['cursor']),
+      );
+
+  /// 编码成与 Go SDK 相同的 JSON。
+  Map<String, dynamic> toJson() => {
+        'items': items.map((e) => e.toJson()).toList(),
+        'total': total,
+        'has_more': hasMore,
+        'cursor': cursor,
+      };
+}
+
 /// ContentKey 是受保护播放模型的 CENC（cenc-aes-ctr）内容密钥，
 /// 由 sdk.ContentKey 还原。
 class ContentKey {
@@ -1944,6 +2114,44 @@ class DanmakuOptions {
   Map<String, dynamic> toJson() => {
         if (cursor != null) 'cursor': cursor!,
         if (startMs != null) 'startMs': startMs!,
+        if (pageSize != null) 'pageSize': pageSize!,
+      };
+}
+
+/// CommentOptions 选择一页短剧剧评或单集评论。
+///
+/// Cursor 是上一页给出的游标，为空时读取第一页。
+/// PageSize 是一页请求的条数，0 取默认值（20）。
+class CommentOptions {
+  final String? cursor;
+  final int? pageSize;
+
+  const CommentOptions({this.cursor, this.pageSize});
+
+  CommentOptions copyWith({String? cursor, int? pageSize}) =>
+      CommentOptions(cursor: cursor ?? this.cursor, pageSize: pageSize ?? this.pageSize);
+
+  Map<String, dynamic> toJson() => {
+        if (cursor != null) 'cursor': cursor!,
+        if (pageSize != null) 'pageSize': pageSize!,
+      };
+}
+
+/// ReplyOptions 选择一条评论下的一页楼中楼回复。
+///
+/// Cursor 是上一页给出的游标，为空时读取第一页。
+/// PageSize 是一页请求的条数，0 取默认值（20）。
+class ReplyOptions {
+  final String? cursor;
+  final int? pageSize;
+
+  const ReplyOptions({this.cursor, this.pageSize});
+
+  ReplyOptions copyWith({String? cursor, int? pageSize}) =>
+      ReplyOptions(cursor: cursor ?? this.cursor, pageSize: pageSize ?? this.pageSize);
+
+  Map<String, dynamic> toJson() => {
+        if (cursor != null) 'cursor': cursor!,
         if (pageSize != null) 'pageSize': pageSize!,
       };
 }

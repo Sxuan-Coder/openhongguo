@@ -1,0 +1,35 @@
+{
+  "code": 0,
+  "data": {
+    "comment_list_info": {
+      "cursor": "10",
+      "has_more": false,
+      "total": 1
+    },
+    "reply_list": [
+      {
+        "reply_id": "7100000000004001",
+        "Common": {
+          "content": {
+            "text": "非常同意"
+          },
+          "create_timestamp": 1788012000,
+          "user_info": {
+            "base_info": {
+              "user_name": "楼中楼用户",
+              "expand_user_avatar": "https://img.invalid/u3.png"
+            }
+          }
+        },
+        "reply_to_user_info": {
+          "base_info": {
+            "user_name": "测试剧评人"
+          }
+        },
+        "stat": {
+          "digg_count": 9
+        }
+      }
+    ]
+  }
+}

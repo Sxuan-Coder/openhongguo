@@ -1,0 +1,44 @@
+{
+  "code": 0,
+  "data": {
+    "common_list_info": {
+      "cursor": "{\"offset\":10}",
+      "has_more": true,
+      "total": 42
+    },
+    "data_list": [
+      {
+        "comment": {
+          "comment_id": "7100000000003001",
+          "common": {
+            "content": {
+              "text": "整剧节奏很好，值得一看"
+            },
+            "create_timestamp": 1788011048,
+            "user_info": {
+              "base_info": {
+                "user_name": "测试剧评人",
+                "expand_user_avatar": "https://img.invalid/u1.png"
+              },
+              "user_tag": {
+                "user_title_info": [
+                  {
+                    "zh_title": "出品方"
+                  }
+                ]
+              }
+            }
+          },
+          "expand": {
+            "score": "10",
+            "score_suffix_text": "观看2小时后点评"
+          },
+          "stat": {
+            "digg_count": 128,
+            "reply_count": 6
+          }
+        }
+      }
+    ]
+  }
+}

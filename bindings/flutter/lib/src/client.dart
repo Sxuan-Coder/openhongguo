@@ -264,6 +264,24 @@ class OpenhongguoClient {
       DanmakuPage.fromJson(_asMap(await _call(
           'listDanmaku', [seriesId, episodeId, options.toJson()])));
 
+  /// 加载一部短剧的整剧剧评，一次一页。
+  Future<CommentPage> listSeriesComments(String seriesId,
+          [CommentOptions options = const CommentOptions()]) async =>
+      CommentPage.fromJson(
+          _asMap(await _call('listSeriesComments', [seriesId, options.toJson()])));
+
+  /// 加载一集短剧的单集评论，一次一页。
+  Future<CommentPage> listEpisodeComments(String seriesId, String episodeId,
+          [CommentOptions options = const CommentOptions()]) async =>
+      CommentPage.fromJson(_asMap(await _call(
+          'listEpisodeComments', [seriesId, episodeId, options.toJson()])));
+
+  /// 加载一条评论下的楼中楼回复，一次一页。
+  Future<CommentReplyPage> listCommentReplies(String seriesId, String commentId,
+          [ReplyOptions options = const ReplyOptions()]) async =>
+      CommentReplyPage.fromJson(_asMap(await _call(
+          'listCommentReplies', [seriesId, commentId, options.toJson()])));
+
   /// 一部剧的分集列表。
   Future<PagedResult<Episode>> listEpisodes(String seriesId, [EpisodeOptions options = const EpisodeOptions()]) async =>
       PagedResult._fromJson(await _call('listEpisodes', [seriesId, options.toJson()]), Episode.fromJson);

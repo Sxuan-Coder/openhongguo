@@ -86,6 +86,146 @@ data class CategoryPage(
     }
 }
 
+/** Comment 是一条短剧剧评或单集评论。 */
+data class Comment(
+    val id: String = "",
+    val text: String = "",
+    /** UserName、UserAvatar 和 UserBadge 是发表评论用户的公开展示信息。 */
+    val userName: String = "",
+    val userAvatar: String = "",
+    /** UserBadge 是用户的头衔徽标（如 "出品方"），没有时为空。 */
+    val userBadge: String = "",
+    /** Score 和 ScoreSuffix 仅整剧剧评携带（例如 "10"、"观看2小时后点评"）。 */
+    val score: String = "",
+    val scoreSuffix: String = "",
+    /** CreatedAt 是发表时间。 */
+    val createdAt: String = "",
+    /** Likes 是点赞数；ReplyCount 是该条评论下的回复总数。 */
+    val likes: Long = 0L,
+    val replyCount: Long = 0L,
+) {
+    /** 编码成与 Go SDK 相同的 JSON。 */
+    fun toJson(): JSONObject = JSONObject().apply {
+        put("id", id)
+        put("text", text)
+        put("user_name", userName)
+        put("user_avatar", userAvatar)
+        put("user_badge", userBadge)
+        put("score", score)
+        put("score_suffix", scoreSuffix)
+        put("created_at", createdAt)
+        put("likes", likes)
+        put("reply_count", replyCount)
+    }
+
+    companion object {
+        /** 从 Go SDK 输出的 JSON 解码；缺省的字段取零值。 */
+        fun fromJson(o: JSONObject): Comment = Comment(
+            id = o.opt("id").asString(),
+            text = o.opt("text").asString(),
+            userName = o.opt("user_name").asString(),
+            userAvatar = o.opt("user_avatar").asString(),
+            userBadge = o.opt("user_badge").asString(),
+            score = o.opt("score").asString(),
+            scoreSuffix = o.opt("score_suffix").asString(),
+            createdAt = o.opt("created_at").asString(),
+            likes = o.opt("likes").asLong(),
+            replyCount = o.opt("reply_count").asLong(),
+        )
+    }
+}
+
+/** CommentPage 是一页短剧剧评或单集评论。 */
+data class CommentPage(
+    val items: List<Comment> = emptyList(),
+    val total: Long = 0L,
+    val hasMore: Boolean = false,
+    val cursor: String = "",
+) {
+    /** 编码成与 Go SDK 相同的 JSON。 */
+    fun toJson(): JSONObject = JSONObject().apply {
+        put("items", JSONArray(items.map { it.toJson() }))
+        put("total", total)
+        put("has_more", hasMore)
+        put("cursor", cursor)
+    }
+
+    companion object {
+        /** 从 Go SDK 输出的 JSON 解码；缺省的字段取零值。 */
+        fun fromJson(o: JSONObject): CommentPage = CommentPage(
+            items = o.opt("items").asList { Comment.fromJson(it.asObject()) },
+            total = o.opt("total").asLong(),
+            hasMore = o.opt("has_more").asBoolean(),
+            cursor = o.opt("cursor").asString(),
+        )
+    }
+}
+
+/** CommentReply 是一条评论下的楼中楼回复。 */
+data class CommentReply(
+    val id: String = "",
+    val text: String = "",
+    val userName: String = "",
+    val userAvatar: String = "",
+    val userBadge: String = "",
+    /** ReplyToUser 是回复另一条楼中楼回复时的被回复人昵称；直接回复主评论时为空。 */
+    val replyToUser: String = "",
+    val createdAt: String = "",
+    val likes: Long = 0L,
+) {
+    /** 编码成与 Go SDK 相同的 JSON。 */
+    fun toJson(): JSONObject = JSONObject().apply {
+        put("id", id)
+        put("text", text)
+        put("user_name", userName)
+        put("user_avatar", userAvatar)
+        put("user_badge", userBadge)
+        put("reply_to_user", replyToUser)
+        put("created_at", createdAt)
+        put("likes", likes)
+    }
+
+    companion object {
+        /** 从 Go SDK 输出的 JSON 解码；缺省的字段取零值。 */
+        fun fromJson(o: JSONObject): CommentReply = CommentReply(
+            id = o.opt("id").asString(),
+            text = o.opt("text").asString(),
+            userName = o.opt("user_name").asString(),
+            userAvatar = o.opt("user_avatar").asString(),
+            userBadge = o.opt("user_badge").asString(),
+            replyToUser = o.opt("reply_to_user").asString(),
+            createdAt = o.opt("created_at").asString(),
+            likes = o.opt("likes").asLong(),
+        )
+    }
+}
+
+/** CommentReplyPage 是一条评论下的一页楼中楼回复。 */
+data class CommentReplyPage(
+    val items: List<CommentReply> = emptyList(),
+    val total: Long = 0L,
+    val hasMore: Boolean = false,
+    val cursor: String = "",
+) {
+    /** 编码成与 Go SDK 相同的 JSON。 */
+    fun toJson(): JSONObject = JSONObject().apply {
+        put("items", JSONArray(items.map { it.toJson() }))
+        put("total", total)
+        put("has_more", hasMore)
+        put("cursor", cursor)
+    }
+
+    companion object {
+        /** 从 Go SDK 输出的 JSON 解码；缺省的字段取零值。 */
+        fun fromJson(o: JSONObject): CommentReplyPage = CommentReplyPage(
+            items = o.opt("items").asList { CommentReply.fromJson(it.asObject()) },
+            total = o.opt("total").asLong(),
+            hasMore = o.opt("has_more").asBoolean(),
+            cursor = o.opt("cursor").asString(),
+        )
+    }
+}
+
 /**
  * ContentKey 是受保护播放模型的 CENC（cenc-aes-ctr）内容密钥，
  * 由 sdk.ContentKey 还原。
@@ -1650,6 +1790,38 @@ data class DanmakuOptions(
     internal fun toJson(): JSONObject = JSONObject().apply {
         cursor?.let { put("cursor", it) }
         startMs?.let { put("startMs", it) }
+        pageSize?.let { put("pageSize", it) }
+    }
+}
+
+/**
+ * CommentOptions 选择一页短剧剧评或单集评论。
+ *
+ * Cursor 是上一页给出的游标，为空时读取第一页。
+ * PageSize 是一页请求的条数，0 取默认值（20）。
+ */
+data class CommentOptions(
+    val cursor: String? = null,
+    val pageSize: Int? = null,
+) {
+    internal fun toJson(): JSONObject = JSONObject().apply {
+        cursor?.let { put("cursor", it) }
+        pageSize?.let { put("pageSize", it) }
+    }
+}
+
+/**
+ * ReplyOptions 选择一条评论下的一页楼中楼回复。
+ *
+ * Cursor 是上一页给出的游标，为空时读取第一页。
+ * PageSize 是一页请求的条数，0 取默认值（20）。
+ */
+data class ReplyOptions(
+    val cursor: String? = null,
+    val pageSize: Int? = null,
+) {
+    internal fun toJson(): JSONObject = JSONObject().apply {
+        cursor?.let { put("cursor", it) }
         pageSize?.let { put("pageSize", it) }
     }
 }

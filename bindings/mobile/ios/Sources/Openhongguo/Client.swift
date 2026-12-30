@@ -298,6 +298,21 @@ public final class OpenhongguoClient: Sendable {
         try await call("listDanmaku", seriesId, episodeId, options)
     }
 
+    /// 一部短剧的整剧剧评，一页。
+    public func listSeriesComments(_ seriesId: String, options: CommentOptions = CommentOptions()) async throws -> CommentPage {
+        try await call("listSeriesComments", seriesId, options)
+    }
+
+    /// 一集短剧的单集评论，一页。
+    public func listEpisodeComments(_ seriesId: String, episodeId: String, options: CommentOptions = CommentOptions()) async throws -> CommentPage {
+        try await call("listEpisodeComments", seriesId, episodeId, options)
+    }
+
+    /// 一条评论下的楼中楼回复，一页。
+    public func listCommentReplies(_ seriesId: String, commentId: String, options: ReplyOptions = ReplyOptions()) async throws -> CommentReplyPage {
+        try await call("listCommentReplies", seriesId, commentId, options)
+    }
+
     /// 多季剧的全部季。
     public func seasons(_ seriesId: String) async throws -> Album {
         try await call("seasons", seriesId)

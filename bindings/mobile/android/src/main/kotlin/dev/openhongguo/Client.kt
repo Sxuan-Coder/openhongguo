@@ -153,6 +153,18 @@ class OpenhongguoClient internal constructor(private val engine: Engine) {
     suspend fun listDanmaku(seriesId: String, episodeId: String, options: DanmakuOptions = DanmakuOptions()): DanmakuPage =
         DanmakuPage.fromJson(call("listDanmaku", seriesId, episodeId, options.toJson()).asObject())
 
+    /** 一部短剧的整剧剧评，一页。 */
+    suspend fun listSeriesComments(seriesId: String, options: CommentOptions = CommentOptions()): CommentPage =
+        CommentPage.fromJson(call("listSeriesComments", seriesId, options.toJson()).asObject())
+
+    /** 一集短剧的单集评论，一页。 */
+    suspend fun listEpisodeComments(seriesId: String, episodeId: String, options: CommentOptions = CommentOptions()): CommentPage =
+        CommentPage.fromJson(call("listEpisodeComments", seriesId, episodeId, options.toJson()).asObject())
+
+    /** 一条评论下的楼中楼回复，一页。 */
+    suspend fun listCommentReplies(seriesId: String, commentId: String, options: ReplyOptions = ReplyOptions()): CommentReplyPage =
+        CommentReplyPage.fromJson(call("listCommentReplies", seriesId, commentId, options.toJson()).asObject())
+
     /** 多季剧的全部季。 */
     suspend fun seasons(seriesId: String): Album = Album.fromJson(call("seasons", seriesId).asObject())
 

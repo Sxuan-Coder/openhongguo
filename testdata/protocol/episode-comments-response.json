@@ -1,0 +1,33 @@
+{
+  "code": 0,
+  "data": {
+    "common_list_info": {
+      "cursor": "{\"offset\":10}",
+      "has_more": true,
+      "total": 88
+    },
+    "data_list": [
+      {
+        "comment": {
+          "comment_id": "7100000000003002",
+          "common": {
+            "content": {
+              "text": "这一集反转太精彩了"
+            },
+            "create_timestamp": 1788011100,
+            "user_info": {
+              "base_info": {
+                "user_name": "追剧观众",
+                "expand_user_avatar": "https://img.invalid/u2.png"
+              }
+            }
+          },
+          "stat": {
+            "digg_count": 35,
+            "reply_count": 2
+          }
+        }
+      }
+    ]
+  }
+}

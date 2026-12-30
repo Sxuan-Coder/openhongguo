@@ -64,6 +64,9 @@ npm install openhongguo
 | `getSeriesBatch(seriesIds)` | 加载多部短剧及其分集，按请求顺序返回 |
 | `listEpisodes(seriesId, options)` | 加载一部短剧的分集列表 |
 | `listDanmaku(seriesId, episodeId, options)` | 加载一集的弹幕，一次一页 |
+| `listSeriesComments(seriesId, options)` | 加载一部短剧的整剧剧评，一次一页 |
+| `listEpisodeComments(seriesId, episodeId, options)` | 加载一集短剧的单集评论，一次一页 |
+| `listCommentReplies(seriesId, commentId, options)` | 加载一条剧评或单集评论下的楼中楼回复，一次一页 |
 | `seasons(seriesId)` | 列出多季短剧的全部季 |
 | `seriesRecommend(seriesId)` | 加载一部短剧的相关推荐 |
 | `getAlbum(albumId)` | 加载一个合集（多季合集）及其各季 |
@@ -92,7 +95,7 @@ npm install openhongguo
 
 | 方法 | 作用 |
 |---|---|
-| `resolvePlayback(episodeId)` | 加载一集的各清晰度地址、编码和码率 |
+| `resolvePlayback(episodeId, options)` | 加载一集的各清晰度地址、编码和码率 |
 | `resetDevice()` | 丢弃当前匿名设备，并注册一台新设备 |
 <!-- /gen:methods -->
 
